@@ -1,4 +1,5 @@
 import{HZ,azar,preparar}from'./gargantas.js';
+import{VOCES}from'./voces.js';
 
 // ---------- Clubes (categorías de la temporada 2027) ----------
 // nombre, camiseta, detalle, short, medias, dibujo
@@ -2171,12 +2172,16 @@ const FI2={
 FI2.cierre[2]=FI2.cierre[1];
 
 // ---------- Voces y ambiente de las escenas ----------
-// frases grabadas con voces de IA (ElevenLabs): fuentes/voces. Clave: quien|texto
-let GRAB=null,bocas=[],vd=0,bl=null,pide=0;
-const PISTA={},voz=(q,x)=>{if(!GRAB)try{GRAB=JSON.parse($('voces').textContent)}catch(e){GRAB={}}const k=Object.keys(NOMB).find(n=>NOMB[n]==q)||q;return k+'|'+x};
+// frases grabadas con voces de IA (ElevenLabs): cada una es un mp3 de voces/ y voces.js dice cuál. Clave: quien|texto
+let bocas=[],vd=0,bl=null,pide=0;
+const PISTA={},BAJA={},voz=(q,x)=>(Object.keys(NOMB).find(n=>NOMB[n]==q)||q)+'|'+x;
+// baja una grabación una sola vez y la guarda; si falla, la próxima vez que haga falta la vuelve a pedir
+function baja(k){return BAJA[k]=BAJA[k]||fetch(new URL(`../voces/${VOCES[k]}.mp3`,import.meta.url)).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).catch(e=>{delete BAJA[k];throw e})}
 // decodifica una frase y anota cuándo suena, para mover la boca solo ahí
-function pista(k){if(!ac||!GRAB[k])return null;return PISTA[k]=PISTA[k]||(async()=>{const s=atob(GRAB[k]),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);const u=await ac.decodeAudioData(b.buffer),d=u.getChannelData(0),w=Math.floor(u.sampleRate*.05),e=[];for(let i=0;i<d.length;i+=w){let m=0;for(let j=i;j<Math.min(i+w,d.length);j+=4)m+=d[j]*d[j];e.push(Math.sqrt(m/w*4)>.02)}return{u,e:e.map((v,i)=>v||e[i-1]&&(e[i+1]||e[i+2]))}})().catch(()=>{delete PISTA[k];return null})}
+function pista(k){if(!ac||!VOCES[k])return null;return PISTA[k]=PISTA[k]||(async()=>{const u=await ac.decodeAudioData((await baja(k)).slice(0)),d=u.getChannelData(0),w=Math.floor(u.sampleRate*.05),e=[];for(let i=0;i<d.length;i+=w){let m=0;for(let j=i;j<Math.min(i+w,d.length);j+=4)m+=d[j]*d[j];e.push(Math.sqrt(m/w*4)>.02)}return{u,e:e.map((v,i)=>v||e[i-1]&&(e[i+1]||e[i+2]))}})().catch(()=>{delete PISTA[k];return null})}
 function prepara(L){for(const k in PISTA)delete PISTA[k];if(hay())for(const s of L)pista(voz(s[0],s[1]))}
+// mientras se ve una escena, va bajando las voces de la que sigue
+function adelanta(L){if(hay())for(const s of L){const k=voz(s[0],s[1]);if(VOCES[k])baja(k).catch(()=>{})}}
 function callar(){pide++;vd=0;bl=null;if(ac)for(const b of bocas){b.v.gain.cancelScheduledValues(ac.currentTime);b.v.gain.setTargetAtTime(0,ac.currentTime,.02);b.s.stop(ac.currentTime+.15)}bocas=[]}
 async function habla(q,x){callar();if(!hay())return;const yo=pide,p=await pista(voz(q,x));if(!p||yo!=pide||!hay()||!esc)return;
  const o=ac.createBufferSource(),v=ac.createGain(),e=ac.createGain();o.buffer=p.u;v.gain.value=1.05;e.gain.value=['noche','estadio','barracas','gano','final','gala','calle','riego','palco'].includes(esc.bg)?.22:.09;o.connect(v);v.connect(sal);v.connect(e).connect(tri);o.start();bocas.push({s:o,v});bl={t:ac.currentTime,e:p.e};vd=tp+p.u.duration}
@@ -2189,7 +2194,7 @@ function ambiente(){if(!hay()||!esc)return;const q=RESPIRA[esc.bg]||[.05,.06,9,(
 // ---------- Reproductor de escenas ----------
 let esc=null,cola=[],alFin=null,paso=0,tp=0,zoom=0;
 function escenas(L,fin){cola=[...L];alFin=fin;sigueEsc()}
-function sigueEsc(){if(!cola.length){esc=null;const f=alFin;alFin=null;return f&&f()}esc=cola.shift();paso=tp=0;ver('esc');prepara(esc.pa||[]);globo()}
+function sigueEsc(){if(!cola.length){esc=null;const f=alFin;alFin=null;return f&&f()}esc=cola.shift();paso=tp=0;ver('esc');prepara(esc.pa||[]);if(cola[0])adelanta(cola[0].pa||[]);globo()}
 function avanzaEsc(){if(!esc)return;if(tp<.18)return;tp=0;if(paso<(esc.pa||[]).length-1){paso++;globo()}else sigueEsc()}
 function saltaEsc(){cola=[];sigueEsc()}
 const gestoDe=q=>{const s=esc&&esc.pa&&esc.pa[paso];if(!s||s[0]!=q)return'calla';if(bl&&!s[2]&&tp<vd)return bl.e[Math.floor((ac.currentTime-bl.t)/.05)]?'habla':'calla';return tp<(vd||1+s[1].length*.045)||s[2]=='susto'?s[2]||'habla':'calla'};

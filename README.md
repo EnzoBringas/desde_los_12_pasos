@@ -4,9 +4,12 @@ Juego de penales 2D del fútbol argentino para el navegador.
 
 ## Cómo está ordenado
 
-- `index.html`: la página y, por ahora, las voces grabadas (el bloque `voces`).
+- `index.html`: la página.
 - `src/estilos.css`: colores, tamaños y acomodo en pantalla.
 - `src/main.js`: el juego.
+- `src/voces.js`: qué grabación suena con cada frase. Si cambia el texto de una frase en
+  `main.js`, hay que cambiarlo también acá o queda muda.
+- `voces/`: las grabaciones, un mp3 por frase. Se bajan al empezar cada escena.
 - `src/gargantas.js`: los gritos y el murmullo de la tribuna, hechos con cuentas.
 - `src/hilo-gargantas.js`: calcula esos sonidos aparte, para que la portada no se trabe.
 
