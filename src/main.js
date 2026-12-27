@@ -2380,6 +2380,8 @@ function supPrevia(s){
  return{cola:L.filter(Boolean),m:{home:h},r:[]}}
 function supJugar(){
  const s=S.sup,a=catOf(s.me,CATS0)>0;if(s.fase=='copa'&&s.t.length==2&&!s.ev?.m.final)s.ev=null;s.ev=s.ev||supPrevia(s);save();
+ // lo que salió sorteado para esta previa pasa al frente de la bajada de voces
+ for(const e of s.ev.cola){const k=e.slice(2);adelanta(e[0]=='c'?[['chiqui',COM[k].t+'.'],['chiqui',COM[k].p]]:e[0]=='o'?OCU[k].e('').pa:e[0]=='e'?ESC[k](T[s.me].n,a,s).flatMap(c=>c.pa||[]):[])}
  const sigue=()=>{const q=s.ev.cola[0];if(!q)return reglas();const tipo=q[0],k=q.slice(2),listo=m=>{if(m)Object.assign(s.ev.m,m);s.ev.cola.shift();save();sigue()},op=supRival(s);
   const viste=l=>l.map(e=>({...e,asc:a}));
   if(tipo=='e')return escenas(viste(ESC[k](T[s.me].n,a,s)),()=>listo());
