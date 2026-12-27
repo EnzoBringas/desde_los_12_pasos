@@ -2181,7 +2181,9 @@ function baja(k,prio='high'){const otra=()=>new Promise(f=>setTimeout(f,600)).th
 // decodifica una frase y anota cuándo suena, para mover la boca solo ahí
 function pista(k){if(!ac||!VOCES[k])return null;return PISTA[k]=PISTA[k]||(async()=>{const u=await ac.decodeAudioData((await baja(k)).slice(0)),d=u.getChannelData(0),w=Math.floor(u.sampleRate*.05),e=[];for(let i=0;i<d.length;i+=w){let m=0;for(let j=i;j<Math.min(i+w,d.length);j+=4)m+=d[j]*d[j];e.push(Math.sqrt(m/w*4)>.02)}return{u,e:e.map((v,i)=>v||e[i-1]&&(e[i+1]||e[i+2]))}})().catch(()=>{delete PISTA[k];return null})}
 function prepara(L){for(const k in PISTA)delete PISTA[k];if(hay())for(const s of L)pista(voz(s[0],s[1]))}
-function adelanta(L){if(hay())for(const s of L){const k=voz(s[0],s[1]);if(VOCES[k])baja(k).catch(()=>{})}}
+function traeVoces(L){if(!S.mute)for(const s of L){const k=voz(s[0],s[1]);if(VOCES[k])baja(k).catch(()=>{})}}
+// con la portada ya en pantalla trae las de la primera escena: si no, tocando Seguir rápido quedaban mudas
+function traePrimera(){const p=S.sup?S.sup.pend:'intro';if(p&&ESC[p])for(const c of ESC[p](T[(S.sup||S).me].n,0,S.sup||{}))traeVoces(c.pa||[])}
 // en la Historia baja de fondo todas las voces, de a cuatro, para que lleguen antes que su escena. Si se corta la señal, sigue la próxima vez que se ve el mapa
 let bajando=0;
 function bajaTodas(){if(!hay()||bajando)return;const L=Object.keys(VOCES).filter(k=>!BAJA[k]);for(let i=0;i<4;i++){bajando++;(async()=>{while(L.length&&hay())await baja(L.shift(),'low')})().catch(()=>{L.length=0}).finally(()=>bajando--)}}
@@ -2197,7 +2199,7 @@ function ambiente(){if(!hay()||!esc)return;const q=RESPIRA[esc.bg]||[.05,.06,9,(
 // ---------- Reproductor de escenas ----------
 let esc=null,cola=[],alFin=null,paso=0,tp=0,zoom=0;
 function escenas(L,fin){cola=[...L];alFin=fin;sigueEsc()}
-function sigueEsc(){if(!cola.length){esc=null;const f=alFin;alFin=null;return f&&f()}esc=cola.shift();paso=tp=0;ver('esc');prepara(esc.pa||[]);if(cola[0])adelanta(cola[0].pa||[]);globo()}
+function sigueEsc(){if(!cola.length){esc=null;const f=alFin;alFin=null;return f&&f()}esc=cola.shift();paso=tp=0;ver('esc');prepara(esc.pa||[]);if(cola[0])traeVoces(cola[0].pa||[]);globo()}
 function avanzaEsc(){if(!esc)return;if(tp<.18)return;tp=0;if(paso<(esc.pa||[]).length-1){paso++;globo()}else sigueEsc()}
 function saltaEsc(){cola=[];sigueEsc()}
 const gestoDe=q=>{const s=esc&&esc.pa&&esc.pa[paso];if(!s||s[0]!=q)return'calla';if(bl&&!s[2]&&tp<vd)return bl.e[Math.floor((ac.currentTime-bl.t)/.05)]?'habla':'calla';return tp<(vd||1+s[1].length*.045)||s[2]=='susto'?s[2]||'habla':'calla'};
@@ -2242,7 +2244,7 @@ function opciones(n){
  $('op').innerHTML=(M[0]?`<div class="cab"><h2>${M[0]}</h2>${M[1]?`<p>${M[1]}</p>`:''}</div>`:'')+M[2].map(([a,t,s,k])=>`<button class="op ${k||''}" data-a="${a}"><span>${t}</span><small>${s}</small></button>`).join('')+(n=='raiz'?'':`<button class="chico" data-a=">${n=='amigo'?'rapida':'raiz'}">Volver</button>`);
  $('cam').textContent=me;$('son2').textContent='Sonido: '+(S.mute?'no':'sí');
 }
-const ACC={cont:()=>resume(),historia:()=>{if(S.sup)return supView();opciones('historia');adelanta(ESC.intro()[0].pa)},hnueva:()=>supNuevo(S.me),hclub:()=>teams('Elegí tu club',0,supNuevo),djugar:()=>{const d=desafio();S.des={d:fecha()};start({...d,kind:'desafio',label:'Desafío del día'})},dtar:()=>tarDes(),cseguir:()=>hub(),cnueva:()=>S.car?show(`<h2>¿Empezar de nuevo?</h2><p class="big">Se pierde la carrera con ${T[S.car.me].n}. La vitrina queda.</p><div class="row">${BACK}<button id="n" class="ok">Sí, empezar otra</button></div>`)||(on('b',()=>menu('carrera')),on('n',()=>teams('Elegí tu club',2,newCareer))):teams('Elegí tu club',2,newCareer),clasico,amistoso,copa:()=>S.cup?cupView():(S.match=null,S.cup={me:S.me,lv:0,t:shuffle(T.map((_,i)=>i))},save(),cupView()),dedos,crear:()=>RED.crear(),entrar:()=>RED.pide()};
+const ACC={cont:()=>resume(),historia:()=>{if(S.sup)return supView();opciones('historia');traeVoces(ESC.intro()[0].pa)},hnueva:()=>supNuevo(S.me),hclub:()=>teams('Elegí tu club',0,supNuevo),djugar:()=>{const d=desafio();S.des={d:fecha()};start({...d,kind:'desafio',label:'Desafío del día'})},dtar:()=>tarDes(),cseguir:()=>hub(),cnueva:()=>S.car?show(`<h2>¿Empezar de nuevo?</h2><p class="big">Se pierde la carrera con ${T[S.car.me].n}. La vitrina queda.</p><div class="row">${BACK}<button id="n" class="ok">Sí, empezar otra</button></div>`)||(on('b',()=>menu('carrera')),on('n',()=>teams('Elegí tu club',2,newCareer))):teams('Elegí tu club',2,newCareer),clasico,amistoso,copa:()=>S.cup?cupView():(S.match=null,S.cup={me:S.me,lv:0,t:shuffle(T.map((_,i)=>i))},save(),cupView()),dedos,crear:()=>RED.crear(),entrar:()=>RED.pide()};
 $('op').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(a[0]=='>'){opciones(a.slice(1));$('op').querySelector('button').focus({preventScroll:true})}else ACC[a]()};
 $('camb').onclick=()=>teams('¿De quién sos?',catOf(S.me,CATS0),()=>menu());$('how').onclick=help;$('hall').onclick=vitrina;$('son2').onclick=()=>{mudo();$('son2').textContent='Sonido: '+(S.mute?'no':'sí')};
 function teams(title,c,f,otro,sale=()=>menu()){
@@ -2381,7 +2383,7 @@ function supPrevia(s){
 function supJugar(){
  const s=S.sup,a=catOf(s.me,CATS0)>0;if(s.fase=='copa'&&s.t.length==2&&!s.ev?.m.final)s.ev=null;s.ev=s.ev||supPrevia(s);save();
  // lo que salió sorteado para esta previa pasa al frente de la bajada de voces
- for(const e of s.ev.cola){const k=e.slice(2);adelanta(e[0]=='c'?[['chiqui',COM[k].t+'.'],['chiqui',COM[k].p]]:e[0]=='o'?OCU[k].e('').pa:e[0]=='e'?ESC[k](T[s.me].n,a,s).flatMap(c=>c.pa||[]):[])}
+ for(const e of s.ev.cola){const k=e.slice(2);traeVoces(e[0]=='c'?[['chiqui',COM[k].t+'.'],['chiqui',COM[k].p]]:e[0]=='o'?OCU[k].e('').pa:e[0]=='e'?ESC[k](T[s.me].n,a,s).flatMap(c=>c.pa||[]):[])}
  const sigue=()=>{const q=s.ev.cola[0];if(!q)return reglas();const tipo=q[0],k=q.slice(2),listo=m=>{if(m)Object.assign(s.ev.m,m);s.ev.cola.shift();save();sigue()},op=supRival(s);
   const viste=l=>l.map(e=>({...e,asc:a}));
   if(tipo=='e')return escenas(viste(ESC[k](T[s.me].n,a,s)),()=>listo());
@@ -2407,7 +2409,7 @@ function supView(){
  if(s.fin)return supFin(s,a);
  const op=supRival(s),cla=rivals(s.me).includes(op),z=s.fase=='zona'&&orden(s.z.find(z=>z.some(e=>e.t==s.me))),h=supHome(s);
  // primero las voces de lo que viene seguro, después el resto
- {const q=s.fase=='copa'?s.t.length:0,v=propias(s,q);if(q==16)v.push('e:barracas');if(q==2)v.push('e:tunel');for(const e of v)for(const c of ESC[e.slice(2)](T[s.me].n,a,s))adelanta(c.pa||[]);if(GUI[T[op].n])adelanta([GUI[T[op].n]]);bajaTodas()}
+ {const q=s.fase=='copa'?s.t.length:0,v=propias(s,q);if(q==16)v.push('e:barracas');if(q==2)v.push('e:tunel');for(const e of v)for(const c of ESC[e.slice(2)](T[s.me].n,a,s))traeVoces(c.pa||[]);if(GUI[T[op].n])traeVoces([GUI[T[op].n]]);bajaTodas()}
  ver('map');$('mt').textContent=ronda(s);
  $('mizq').innerHTML=z?tablaZ(z,s.me,'Zona '+LETRA[s.z.indexOf(miZona(s))])+`<p>Cada triunfo vale 3 puntos. El primero consigue lugar en Primera. El segundo va al repechaje.</p>`:`<div class="pairs${s.t.length<9?' una':''}">${s.t.reduce((h,x,i)=>i%2?h:h+`<div class="${x==s.me||s.t[i+1]==s.me?'me':''}"><span>${T[x].n}</span>-<span>${T[s.t[i+1]].n}</span></div>`,'')}</div><p>${{rep:s.t.length>8?'Tenés que ganar dos partidos para asegurarte un lugar en Primera. Este es el primero.':'Si ganás, tenés lugar en Primera. Si perdés, quedás afuera.',previa:'Ya estás en Primera. Los que ganan van a octavos con los 12 que pasaron directo.',copa:'El que pierde se vuelve a casa, pero con su lugar en Primera.'}[s.fase]}</p>`;
  $('mvs').innerHTML=`<div class="row"><span class="tag">${['De local','De visitante','Cancha neutral'][h]}</span>${cla?'<span class="tag hot">Clásico</span>':''}</div>${vsBox(s.me,op)}`}
@@ -2639,5 +2641,5 @@ function pantalla(n,dt){const t=calm?1.2:n/1000;
  if(modo=='dec'){PE.decide(E,dec.k,t);for(const b of $('cartas').children)PE.carta(b.firstChild.getContext('2d'),b.dataset.o,t)}}
 const cuadro=n=>{requestAnimationFrame(cuadro);if(enGiro()&&!S.match?.red||RED?.frena()){last=n;return}if(!modo&&ph!='menu')cuida(n-last);const dt=Math.min(.04,Math.max(0,(n-last)/1000));last=n;if(modo)pantalla(n,dt);else if(ph!='menu'){step(dt);if(!modo&&ph!='menu')draw()}};
 size();PE.viste(KIT[S.me],S.me,T[S.me].n);
-const arranca=()=>{porDe=-1;PE.viste(KIT[(S.me+1)%64],-1,'');PE.viste(KIT[S.me],S.me,T[S.me].n);menu();RED?.arranca();requestAnimationFrame(n=>{last=n;cuadro(n)})};
+const arranca=()=>{porDe=-1;PE.viste(KIT[(S.me+1)%64],-1,'');PE.viste(KIT[S.me],S.me,T[S.me].n);menu();RED?.arranca();traePrimera();requestAnimationFrame(n=>{last=n;cuadro(n)})};
 Promise.race([Promise.all(['24px Anton','24px Lobster','700 16px Barlow','500 16px Barlow'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(arranca);
