@@ -2,10 +2,11 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8">
-<title>Desde los doce pasos</title>
+<title>Desde los doce pasos: juego de penales del fútbol argentino</title>
+<link rel="canonical" href="https://desdelosdocepasos.pages.dev/">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta property="og:type" content="website"><meta property="og:locale" content="es_AR"><meta property="og:image" content="https://desdelosdocepasos.pages.dev/compartir.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#10163a">
-<meta property="og:title" content="Desde los doce pasos"><meta property="og:description" content="Penales del fútbol argentino, con 64 clubes. Jugalo solo o contra un amigo."><meta name="description" content="Penales del fútbol argentino, con 64 clubes. Jugalo solo o contra un amigo.">
+<meta property="og:title" content="Desde los doce pasos"><meta property="og:description" content="Penales del fútbol argentino, con 64 clubes. Jugalo solo o contra un amigo."><meta name="description" content="Juego de penales del fútbol argentino, gratis y online. 64 clubes, modo Historia en parodia y tandas contra un amigo, desde el celular o la computadora.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310163a'/%3E%3Cpath d='M12 50V16h40v34' fill='none' stroke='%23fff' stroke-width='6'/%3E%3Ccircle cx='32' cy='42' r='10' fill='%23ffc928'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;700&family=Lobster&display=swap">
 <style>
@@ -88,7 +89,7 @@ h1{font:400 7.6cqw/.86 var(--lo);color:var(--sun);text-shadow:0 .35cqw 0 #8f1424
  #tar{grid-template-columns:minmax(0,1fr);padding:12px 12px 64px;gap:14px}}
 .libreta{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin-top:12px}.libreta>div{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}.libreta canvas{width:72px;height:79px}.libreta p{margin:0}@media(max-width:620px){.libreta{grid-template-columns:1fr}}
 /* mientras se bajan las voces */
-#carga{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#fff;background:#10163a}#carga b{font:400 clamp(38px,9vw,64px)/1 var(--lo);color:var(--sun)}#carga b small{display:block;font-size:.6em;color:#fff}#carga p{font-weight:700;animation:late 1.2s ease-in-out infinite alternate}@keyframes late{to{opacity:.35}}@media(prefers-reduced-motion:reduce){#carga p{animation:none}}
+#carga{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#fff;background:#10163a}#carga b{font:400 clamp(38px,9vw,64px)/1 var(--lo);color:var(--sun)}#carga b small{display:block;font-size:.6em;color:#fff}#carga span{max-width:36ch;padding:0 20px;font-size:15px;opacity:.75}#carga p{font-weight:700;animation:late 1.2s ease-in-out infinite alternate}@keyframes late{to{opacity:.35}}@media(prefers-reduced-motion:reduce){#carga p{animation:none}}
 /* celular acostado */
 html{touch-action:manipulation;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 #giro{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:#10163a}#giro h2{font:400 38px/1.05 var(--lo);color:var(--sun)}#giro p{font-size:18px;max-width:28ch}#giro svg{width:150px;height:150px}#giro .fo{transform-origin:75px 75px;animation:gira 2.6s ease-in-out infinite}@keyframes gira{0%,20%{transform:rotate(0)}55%,100%{transform:rotate(90deg)}}
@@ -133,7 +134,7 @@ html{touch-action:manipulation;overscroll-behavior:none;-webkit-tap-highlight-co
 </style>
 </head>
 <body>
-<div id="carga"><b><small>Desde los</small>doce pasos</b><p>Cargando…</p></div>
+<div id="carga"><b><small>Desde los</small>doce pasos</b><p>Cargando…</p><span>Juego de penales del fútbol argentino, gratis y online. 64 clubes, modo Historia en parodia y tandas contra un amigo, desde el celular o la computadora.</span></div>
 <canvas id="c" aria-label="Cancha, arco, jugadores e hinchada"></canvas>
 <div id="menu" hidden></div>
 <div id="tela" hidden><div class="caja" id="caja">
