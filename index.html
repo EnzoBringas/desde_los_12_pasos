@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Desde los doce pasos</title>
-<meta name="claude:search" content="Juego de penales 2D del fútbol argentino para el navegador, con 64 clubes. Tiene una Historia en parodia (el Súper Torneo del Chiqui, con decisiones, comunicados y seis finales), desafío del día, carrera de 10 temporadas, Copa Argentina, clásicos, amistosos y modo de a dos. Se elige el pateador antes de cada penal. Los estadios, la hinchada y el pasto influyen en el tiro. Dos clics para patear con amague y uno para atajar. En el celular se juega de costado, con toques.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:type" content="website"><meta property="og:locale" content="es_AR"><meta property="og:image" content="https://desdelosdocepasos.pages.dev/compartir.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#10163a">
 <meta property="og:title" content="Desde los doce pasos"><meta property="og:description" content="Penales del fútbol argentino, con 64 clubes. Jugalo solo o contra un amigo."><meta name="description" content="Penales del fútbol argentino, con 64 clubes. Jugalo solo o contra un amigo.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310163a'/%3E%3Cpath d='M12 50V16h40v34' fill='none' stroke='%23fff' stroke-width='6'/%3E%3Ccircle cx='32' cy='42' r='10' fill='%23ffc928'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;700&family=Lobster&display=swap">
@@ -87,6 +87,8 @@ h1{font:400 7.6cqw/.86 var(--lo);color:var(--sun);text-shadow:0 .35cqw 0 #8f1424
  #mapa{position:static;flex-direction:column;padding:12px;gap:12px;height:auto}#mapa>div{padding:14px;gap:10px;overflow:visible;flex:none}#mapa .pairs{grid-template-columns:1fr}.m-map #esc{height:auto}#mapa .vs svg{width:70px}
  #tar{grid-template-columns:minmax(0,1fr);padding:12px 12px 64px;gap:14px}}
 .libreta{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin-top:12px}.libreta>div{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}.libreta canvas{width:72px;height:79px}.libreta p{margin:0}@media(max-width:620px){.libreta{grid-template-columns:1fr}}
+/* mientras se bajan las voces */
+#carga{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#fff;background:#10163a}#carga b{font:400 clamp(38px,9vw,64px)/1 var(--lo);color:var(--sun)}#carga b small{display:block;font-size:.6em;color:#fff}#carga p{font-weight:700;animation:late 1.2s ease-in-out infinite alternate}@keyframes late{to{opacity:.35}}@media(prefers-reduced-motion:reduce){#carga p{animation:none}}
 /* celular acostado */
 html{touch-action:manipulation;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 #giro{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;background:#10163a}#giro h2{font:400 38px/1.05 var(--lo);color:var(--sun)}#giro p{font-size:18px;max-width:28ch}#giro svg{width:150px;height:150px}#giro .fo{transform-origin:75px 75px;animation:gira 2.6s ease-in-out infinite}@keyframes gira{0%,20%{transform:rotate(0)}55%,100%{transform:rotate(90deg)}}
@@ -96,6 +98,8 @@ html{touch-action:manipulation;overscroll-behavior:none;-webkit-tap-highlight-co
  #menu{padding:10px 14px;gap:9px}#menu>h2{font-size:27px}.card{padding:10px 12px;border-radius:12px}.tabs button{font-size:15px}
  #teams{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}#teams button{min-height:48px;font-size:14px}#teams svg{width:38px}
  .hub{gap:10px;width:100%;align-items:start}.hub td{padding:2px 6px}.hub .card{padding:8px 12px}.hub .next{gap:7px}.vs{font-size:16px}.vs svg{width:60px;margin-bottom:3px}td{padding:4px 6px}.big{font-size:17px}.res{font-size:40px}.next{gap:8px}
+  /* amistoso: las camisetas a un lado, para que se vean todas las opciones */
+  #menu:has(#gp){display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;align-content:safe center;justify-items:center}#menu:has(#gp)>h2,#menu:has(#gp)>.row:last-child{grid-column:1/-1}#menu:has(#gp)>.card{grid-column:1;grid-row:2/span 4;align-self:center}#menu:has(#gp)>:is(p,.tabs){grid-column:2}#menu:has(#gp) .tabs button{padding:7px 12px}
  /* el botón que hay que tocar queda siempre a la vista, aunque la lista sea larga */
  #menu button.ok:not(.row>*),#menu .row:has(>.ok),#menu:not(:has(.ok))>#b{position:sticky;bottom:0;z-index:2}#menu button.ok,#menu:not(:has(.ok))>#b{box-shadow:0 0 0 5px #10163a40}#menu button.ok{min-width:150px;min-height:48px}
  #menu:not([hidden])~.herr{display:none}
@@ -129,6 +133,7 @@ html{touch-action:manipulation;overscroll-behavior:none;-webkit-tap-highlight-co
 </style>
 </head>
 <body>
+<div id="carga"><b><small>Desde los</small>doce pasos</b><p>Cargando…</p></div>
 <canvas id="c" aria-label="Cancha, arco, jugadores e hinchada"></canvas>
 <div id="menu" hidden></div>
 <div id="tela" hidden><div class="caja" id="caja">
@@ -3055,7 +3060,7 @@ function pantalla(n,dt){const t=calm?1.2:n/1000;
  if(modo=='dec'){PE.decide(E,dec.k,t);for(const b of $('cartas').children)PE.carta(b.firstChild.getContext('2d'),b.dataset.o,t)}}
 const cuadro=n=>{requestAnimationFrame(cuadro);if(enGiro()&&!S.match?.red||RED?.frena()){last=n;return}if(!modo&&ph!='menu')cuida(n-last);const dt=Math.min(.04,Math.max(0,(n-last)/1000));last=n;if(modo)pantalla(n,dt);else if(ph!='menu'){step(dt);if(!modo&&ph!='menu')draw()}};
 size();PE.viste(KIT[S.me],S.me,T[S.me].n);
-const arranca=()=>{porDe=-1;PE.viste(KIT[(S.me+1)%64],-1,'');PE.viste(KIT[S.me],S.me,T[S.me].n);menu();RED?.arranca();requestAnimationFrame(n=>{last=n;cuadro(n)})};
+const arranca=()=>{$('carga').remove();porDe=-1;PE.viste(KIT[(S.me+1)%64],-1,'');PE.viste(KIT[S.me],S.me,T[S.me].n);menu();RED?.arranca();requestAnimationFrame(n=>{last=n;cuadro(n)})};
 Promise.race([Promise.all(['24px Anton','24px Lobster','700 16px Barlow','500 16px Barlow'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(arranca);
 }
 </script>
