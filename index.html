@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta property="og:type" content="website"><meta property="og:locale" content="es_AR"><meta property="og:image" content="https://desdelosdocepasos.pages.dev/compartir.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#10163a">
 <meta property="og:title" content="Desde los doce pasos"><meta property="og:description" content="Penales del fútbol argentino, con 64 clubes. Jugalo solo o contra un amigo."><meta name="description" content="Juego de penales del fútbol argentino, gratis y online. 64 clubes, modo Historia en parodia y tandas contra un amigo, desde el celular o la computadora.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Doce pasos"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310163a'/%3E%3Cpath d='M12 50V16h40v34' fill='none' stroke='%23fff' stroke-width='6'/%3E%3Ccircle cx='32' cy='42' r='10' fill='%23ffc928'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;700&family=Lobster&display=swap">
 <style>
@@ -2265,8 +2266,13 @@ function sonar(){
 const CX=361,G={l:203,r:520,top:110,line:220},SPOT={x:361,y:374},HOME={x:361,y:188},Y0=-84,HH=600,XL=-119,VW=960,TAU=Math.PI*2;
 const cv=$('c'),X=cv.getContext('2d');let sc=1,vx=XL,vw=VW,vy=Y0,vh=HH,cal=1,rect,capa=null,fondoM=null;
 // celular acostado: se recorta cielo y pasto de más, así la cancha llena la pantalla y todo se ve más grande
-const bajo=()=>innerHeight<=500&&innerWidth>innerHeight;
-function size(){const w=innerWidth||1280,h=innerHeight||800,d=Math.min(devicePixelRatio||1,2),z=bajo();vh=z?clamp(VW*h/w,440,HH):HH;vy=z?428+(vh-440)*.55-vh:Y0;const k=Math.min(w/480,h/vh);vw=clamp(w/k,480,960);vx=clamp(CX-vw/2,XL,841-vw);const cw=vw*k,ch=vh*k;cv.style.cssText=`width:${cw}px;height:${ch}px;left:${(w-cw)/2}px;top:${(h-ch)/2}px`;sc=Math.min(TACTIL?1.7:2.2,k*d)*cal;cv.width=vw*sc;cv.height=vh*sc;rect={l:(w-cw)/2,t:(h-ch)/2,k};if(ph=='menu')telon();if(modo=='ele'){fila0();marcas()}girar()}
+// anchoP y altoP: la pantalla según los estilos. Chrome en iPhone puede dejar la página agrandada al girar, y ahí innerWidth da de menos
+const regla=document.createElement('div');regla.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;visibility:hidden;pointer-events:none';regla.setAttribute('aria-hidden','true');document.body.append(regla);
+let anchoP=1280,altoP=800;
+const agrandada=()=>regla.offsetWidth>innerWidth*1.02||(window.visualViewport?.scale||1)>1.02;
+function medir(){const z=agrandada();anchoP=(z?regla.offsetWidth:innerWidth)||1280;altoP=(z?regla.offsetHeight:innerHeight)||800}
+const bajo=()=>altoP<=500&&anchoP>altoP;
+function size(){medir();const w=anchoP,h=altoP,d=Math.min(devicePixelRatio||1,2),z=bajo();vh=z?clamp(VW*h/w,440,HH):HH;vy=z?428+(vh-440)*.55-vh:Y0;const k=Math.min(w/480,h/vh);vw=clamp(w/k,480,960);vx=clamp(CX-vw/2,XL,841-vw);const cw=vw*k,ch=vh*k;cv.style.cssText=`width:${cw}px;height:${ch}px;left:${(w-cw)/2}px;top:${(h-ch)/2}px`;sc=Math.min(TACTIL?1.7:2.2,k*d)*cal;cv.width=vw*sc;cv.height=vh*sc;rect={l:(w-cw)/2,t:(h-ch)/2,k};if(ph=='menu')telon();if(modo=='ele'){fila0();marcas()}girar()}
 const view=()=>X.setTransform(sc,0,0,sc,-vx*sc,-vy*sc),hoja=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return c};
 const pone=(c,dy=0,x0=XL,x1=XL+VW)=>{const q=c.width/VW;if(x0==XL&&x1==XL+VW)X.drawImage(c,XL,Y0+dy,VW,HH);else X.drawImage(c,(x0-XL)*q,0,(x1-x0)*q,c.height,x0,Y0+dy,x1-x0,HH)};
 let papel=[],destellos=[],joy=0,feliz=-1;
@@ -2503,8 +2509,8 @@ function elegir(){const m=S.match,l=lado();va=sobre='';tv=q1=0;limE=reE=m.eT||(m
  ver('ele');fila0();$('quit').hidden=false;$('tit').textContent=m.dos?`${T[l?m.b:m.a].n}: ¿quién patea?`:'¿Quién patea?';const x=goals(0),y=goals(1);$('sub').textContent=`${T[m.a].n} ${x}, ${T[m.b].n} ${y}. ${muerte()?'Muerte súbita.':`Penal ${m.r[l].length+1} de ${serie()}.`}${m.red?'\nTu rival no ve a quién elegís hasta que entra.':l==0&&!m.dos?`\n${caracTx(m.b,m.clas)[0]}. ${caracTx(m.b,m.clas)[1]}`:''}`;botonera(equipoDe(l));marcas()}
 // acomoda la fila al alto que haya: en el celular acostado sube el piso y los cinco se achican lo justo
 let eH=900,eZ=1,eL=1;
-function fila0(){const c=$('esc');eH=bajo()?Math.round(clamp(1440*innerHeight/innerWidth,470,900)):900;const u=1440/innerWidth,cab=innerHeight<330?66:82;eZ=eH<900?clamp((eH-30-(cab+50)*u)/470,.5,1):1;eL=eH<900?clamp(90*u*4/(AC.XF.capitan-AC.XF.zurdo),eZ,Math.min(1.1,eZ*1.45)):1;if(c.height!=eH)c.height=eH;enBot='';botonera(S.match?equipoDe(lado()):FILA)}
-const pieE=()=>eH-58*1440/innerWidth,baseE=()=>eH<900?E.setTransform(eZ,0,0,eZ,720*(1-eZ),pieE()-752*eZ):E.setTransform(1,0,0,1,0,0);
+function fila0(){const c=$('esc');eH=bajo()?Math.round(clamp(1440*altoP/anchoP,470,900)):900;const u=1440/anchoP,cab=altoP<330?66:82;eZ=eH<900?clamp((eH-30-(cab+50)*u)/470,.5,1):1;eL=eH<900?clamp(90*u*4/(AC.XF.capitan-AC.XF.zurdo),eZ,Math.min(1.1,eZ*1.45)):1;if(c.height!=eH)c.height=eH;enBot='';botonera(S.match?equipoDe(lado()):FILA)}
+const pieE=()=>eH-58*1440/anchoP,baseE=()=>eH<900?E.setTransform(eZ,0,0,eZ,720*(1-eZ),pieE()-752*eZ):E.setTransform(1,0,0,1,0,0);
 const libres=()=>equipoDe(lado()).filter(i=>!S.match.us[lado()].includes(i));
 function toca(i){if(modo!='ele'||va||!libres().includes(i))return;va=i;tv=0;if(sobre!=i)q1=0;$('tit').textContent='Va '+NOM(i);$('sub').textContent=FR[i]||AN.PJ[i].f;tone(500,760,.09,.1,'triangle');AN.viste(i,KIT[lado()?S.match.b:S.match.a]);marcas()}
 function marcas(){$('caja').classList.toggle('sale',!!va);const u=S.match.us[lado()];for(const i of equipoDe(lado())){const b=$('j-'+i),h=u.includes(i);b.disabled=h||!!va;b.classList.toggle('ya',h);b.querySelector('small').innerHTML=h?'Ya pateó':`<i>+ ${estilo(i).mas}</i><i>− ${estilo(i).men}</i>`}}
@@ -2873,19 +2879,27 @@ addEventListener('keyup',e=>{keys.delete(e.key);if(e.key==' ')release()});
 $('quit').onclick=()=>{$('quit').blur();if(S.match?.red)return RED.sale();menu()};
 const sl=()=>$('snd').textContent='Sonido: '+(S.mute?'no':'sí'),mudo=()=>{S.mute=!S.mute;wake();if(sal)sal.gain.value=S.mute?0:1;sl();save()};sl();$('snd').onclick=()=>{mudo();$('snd').blur()};
 addEventListener('resize',size);
+// iPhone: al girar, Chrome mantiene el ancho de antes y agranda todo. Se le fija la escala y, si igual quedó agrandada, se la vuelve a pedir
+const IPHONE=/iP(hone|od)/.test(navigator.userAgent);
+if(IPHONE){const mv=document.querySelector('meta[name=viewport]'),fija=e=>mv.content=`width=device-width,initial-scale=${e},minimum-scale=${e},maximum-scale=${e}`;fija(1);
+ let tg=[];const revisa=()=>{if(agrandada()){fija(.999);requestAnimationFrame(()=>fija(1));scrollTo(0,0)}const w=anchoP,h=altoP;medir();if(w!=anchoP||h!=altoP)size()},gira=()=>{tg.forEach(clearTimeout);tg=[60,350,800,1500].map(ms=>setTimeout(revisa,ms))};
+ addEventListener('orientationchange',gira);matchMedia('(orientation:landscape)').addEventListener?.('change',gira)}
 // si te vas a otra aplicación o se apaga la pantalla, se calla la tribuna
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume().catch(()=>{})});
 
 // ---------- Celular: de costado y a pantalla completa ----------
 let parado=false,pedido=false;
 const enGiro=()=>!$('giro').hidden,puede=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),llena=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-function girar(){$('giro').hidden=!(TACTIL&&!parado&&innerHeight>innerWidth&&innerWidth<600)}
+function girar(){$('giro').hidden=!(TACTIL&&!parado&&altoP>anchoP&&anchoP<600)}
 async function completa(){pedido=true;const d=document.documentElement;try{await(d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen())}catch{return}try{await screen.orientation.lock('landscape')}catch{}}
 if(TACTIL)$('tar').querySelector('.lado p').textContent='Para compartirla, mantené apretada la imagen y guardala.';
-$('gcom').hidden=$('full').hidden=!(TACTIL&&puede());
+// En iPhone, Chrome y otros navegadores no dejan llenar la pantalla: el botón está igual y cuenta cómo lograrlo
+const SUELTA=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,explica=IPHONE&&!puede()&&!SUELTA,CROMO=/CriOS/.test(navigator.userAgent);
+function sinLlena(){show(`<h2>Pantalla completa</h2><div class="card txt"><p>${CROMO?'Chrome en iPhone':'Este navegador'} no deja llenar la pantalla. Hay dos formas:</p><p><b>Con Safari:</b> abrí el juego ahí y tocá «Pantalla completa».</p>${CROMO?'<p><b>Sin salir de Chrome:</b> tocá Compartir, después «Agregar a pantalla de inicio», y entrá desde ese ícono.</p>':''}<p>En los dos casos arrancás de cero: lo que ya jugaste queda guardado en ${CROMO?'Chrome':'este navegador'}.</p></div><button id="b" class="ok">Volver</button>`);$('b').onclick=()=>menu()}
+$('gcom').hidden=!(TACTIL&&puede());$('full').hidden=SUELTA||!(TACTIL&&(puede()||explica));
 $('gcom').onclick=async()=>{await completa();setTimeout(()=>{if(enGiro())$('gtx').textContent='Ahora girá el celular. Si no gira, activá el giro automático.'},700)};
 $('gno').onclick=()=>{parado=true;girar()};
-$('full').onclick=()=>llena()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):completa();
+$('full').onclick=()=>explica?sinLlena():llena()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):completa();
 for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{$('full').textContent=llena()?'Achicar':'Pantalla completa';size()});
 // la primera vez que elegís un modo de juego, el celular pasa a pantalla completa
 $('op').addEventListener('click',()=>{if(TACTIL&&!pedido&&puede()&&!llena()&&bajo())completa()},true);
