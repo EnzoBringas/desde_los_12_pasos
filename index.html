@@ -2898,9 +2898,10 @@ const enGiro=()=>!$('giro').hidden,puede=()=>!!(document.fullscreenEnabled||docu
 function girar(){$('giro').hidden=!(TACTIL&&!parado&&altoP>anchoP&&anchoP<600)}
 async function completa(){pedido=true;const d=document.documentElement;try{await(d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen())}catch{return}try{await screen.orientation.lock('landscape')}catch{}}
 if(TACTIL)$('tar').querySelector('.lado p').textContent='Para compartirla, mantené apretada la imagen y guardala.';
-// En iPhone, Chrome y otros navegadores no dejan llenar la pantalla: el botón está igual y cuenta cómo lograrlo
-const SUELTA=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,explica=IPHONE&&!puede()&&!SUELTA,CROMO=/CriOS/.test(navigator.userAgent);
-function sinLlena(){show(`<h2>Pantalla completa</h2><div class="card txt"><p>${CROMO?'Chrome en iPhone':'Este navegador'} no deja llenar la pantalla. Hay dos formas:</p><p><b>Con Safari:</b> abrí el juego ahí y tocá «Pantalla completa».</p>${CROMO?'<p><b>Sin salir de Chrome:</b> tocá Compartir, después «Agregar a pantalla de inicio», y entrá desde ese ícono.</p>':''}<p>En los dos casos arrancás de cero: lo que ya jugaste queda guardado en ${CROMO?'Chrome':'este navegador'}.</p></div><button id="b" class="ok">Volver</button>`);$('b').onclick=()=>menu()}
+// En iPhone ningún navegador deja que una página llene la pantalla (tampoco Safari): el botón está igual y cuenta cómo lograrlo en cada uno
+const SUELTA=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,explica=IPHONE&&!puede()&&!SUELTA,CROMO=/CriOS/.test(navigator.userAgent),ZAFARI=/Version\/\S+.*Safari/.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|OPT\//.test(navigator.userAgent);
+function sinLlena(){const q=ZAFARI?'Safari':CROMO?'Chrome':'este navegador',app=`<p><b>${ZAFARI?'Como una app:':CROMO?'En Chrome:':'En Safari:'}</b> ${ZAFARI||CROMO?'tocá':'abrí el juego ahí, tocá'} Compartir y después «Agregar a Inicio». Entrá desde ese ícono: arrancás de cero, porque lo que ya jugaste queda en ${q}.</p>`;
+ show(`<h2>Pantalla completa</h2><div class="card txt"><p>El iPhone no deja que el juego lo haga solo, pero podés hacerlo vos.</p>${ZAFARI?'<p><b>Rápido:</b> tocá el botón que está al lado de la dirección y después «Ocultar barra de herramientas».</p>':''}${app}</div><button id="b" class="ok">Volver</button>`);$('b').onclick=()=>menu()}
 $('gcom').hidden=!(TACTIL&&puede());$('full').hidden=SUELTA||!(TACTIL&&(puede()||explica));
 $('gcom').onclick=async()=>{await completa();setTimeout(()=>{if(enGiro())$('gtx').textContent='Ahora girá el celular. Si no gira, activá el giro automático.'},700)};
 $('gno').onclick=()=>{parado=true;girar()};
